@@ -17,11 +17,29 @@ project(Tutorial VERSION 0.1 LANGUAGES CXX C)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
+# Enable interprocedural optimization (Link Time Optimization)
+include(CheckIPOSupported)
+check_ipo_supported(RESULT ipo_supported OUTPUT ipo_error)
+if(ipo_supported AND CMAKE_BUILD_TYPE STREQUAL "Release")
+    message(STATUS "IPO/LTO enabled")
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
+else()
+    message(STATUS "IPO/LTO not supported: ${ipo_error}")
+endif()
+
 # set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # set(CMAKE_MOUDULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules)
 
-# Set made for debug
-set(CMAKE_BUILD_TYPE Debug)
+# Set build type to Release for optimizations (change to Debug if needed)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+# Enable optimizations for Release builds
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -march=native")
+    set(CMAKE_C_FLAGS_RELEASE "-O3 -DNDEBUG -march=native")
+endif()
 
 # set up google test
 

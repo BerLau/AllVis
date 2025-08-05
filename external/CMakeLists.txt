@@ -76,6 +76,18 @@ target_include_directories(imgui PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/imgui/backends
 )
 
+# Optimize ImGui build for smaller size and better performance
+target_compile_definitions(imgui PRIVATE
+    IMGUI_DISABLE_OBSOLETE_FUNCTIONS
+    IMGUI_DISABLE_DEMO_WINDOWS
+    IMGUI_DISABLE_DEBUG_TOOLS
+)
+
+# Enable optimizations for external libraries
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+    target_compile_options(imgui PRIVATE -O3 -DNDEBUG)
+endif()
+
 # add stb_image
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/stb_image)
 
